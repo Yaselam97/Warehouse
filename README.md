@@ -195,4 +195,4 @@ _To be completed after experiments are run._
 | _Member 2_ | _e.g. Q-learning & experiments_ | _@github-handle_ |
 | _Member 3_ | _e.g. Baselines, evaluation & plots_ | _@github-handle_ |
 
-_Course:_ `<COURSE NAME>` — University of Modena and Reggio Emilia (UNIMORE), A.Y. `<YYYY/YYYY>`
+_Course:_ Digital Automation Engineering — University of Modena and Reggio Emilia (UNIMORE), A.Y. 2026/2027
