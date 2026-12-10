@@ -1,198 +1,151 @@
-<div align="center">
-
 # Warehouse
 
-**Tabular reinforcement learning for stochastic warehouse navigation**
+Project for the Digital Automation Engineering course at UNIMORE (A.Y. 2026/2027).
 
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Code style: PEP 8](https://img.shields.io/badge/code%20style-PEP%208-informational.svg)](https://peps.python.org/pep-0008/)
-[![Status](https://img.shields.io/badge/status-in%20development-orange.svg)](#roadmap)
+We train a tabular Q-learning agent to move through a warehouse grid and reach a
+delivery point. Moves are noisy: sometimes the agent "slips" and goes sideways
+instead of where it wanted to go. We compare two ways of decaying epsilon during
+training, and check the learned policies against a random policy and a plain
+BFS shortest path.
 
-[Overview](#overview) •
-[Installation](#installation) •
-[Quick Start](#quick-start) •
-[Configuration](#configuration) •
-[Methodology](#methodology) •
-[Results](#results) •
-[Team](#team)
+<p align="center">
+  <img src="assets/demo.gif" alt="Agent moving in the warehouse grid" width="520">
+</p>
 
-<br>
+The GIF above is a mock-up of the default layout (blue = start, green = goal,
+brown = shelves, red = hazards). The agent slips at step 5 and then finds a new
+way to the goal. It was made with a throwaway script, not by our code; replace it
+with a real run once the code
+works.
 
-<img src="assets/demo.gif" alt="Agent navigating the warehouse grid" width="560">
+## Setup
 
-<sub>🟦 start · 🟩 goal · 🟫 shelf · 🟥 hazard · 🟡 agent — the agent <i>slips</i> at step 5 and re-plans.<br>
-Illustrative preview of the <code>configs/default.yaml</code> layout, not output of the code yet.</sub>
-
-</div>
-
----
-
-## Overview
-
-**Warehouse** studies how a tabular Q-learning agent learns to navigate a
-warehouse floor under stochastic dynamics. An agent moves in a `W × H` grid
-populated with shelves, hazard cells, a start position and a delivery goal.
-Each action may *slip* to a perpendicular direction with a configurable
-probability, so the agent must learn policies that are robust to uncertainty.
-
-The project compares:
-
-| Method | Type | Description |
-|---|---|---|
-| **Q-learning (linear ε)** | Learned | ε-greedy exploration with linear decay |
-| **Q-learning (exponential ε)** | Learned | ε-greedy exploration with exponential decay |
-| **Random** | Baseline | Uniform random actions (lower bound) |
-| **Shortest path (BFS)** | Baseline | Deterministic BFS plan, unaware of slip |
-
-All policies are **frozen** after training and evaluated on the **same
-held-out random seeds**, so differences in performance reflect the policy and
-not the noise realisation.
-
-### Key Features
-
-- **Lightweight** — pure Python + NumPy, no RL framework dependencies.
-- **Reproducible** — every run is fully determined by the YAML config and seeds.
-- **Fair evaluation** — matched held-out seeds across all methods.
-- **Interpretable** — learning curves, comparison bar charts and per-cell action maps.
-
-## Project Structure
-
-```text
-Warehouse/
-├── configs/
-│   └── default.yaml        # Environment, agent and experiment parameters
-├── src/
-│   ├── env.py              # WarehouseEnv: grid world with slip transitions
-│   ├── qlearning.py        # QLearningAgent and epsilon decay schedules
-│   ├── baselines.py        # RandomPolicy and ShortestPathPolicy (BFS)
-│   ├── evaluate.py         # Frozen-policy evaluation on held-out seeds
-│   └── plots.py            # Learning curves, evaluation charts, action maps
-├── experiments/
-│   ├── train.py            # CLI: train Q-learning across schedules and seeds
-│   └── run_eval.py         # CLI: evaluate all methods
-├── assets/                 # README images and animations
-├── tests/                  # Unit tests (pytest)
-├── results/                # Generated outputs (git-ignored)
-└── report/                 # Written project report
-```
-
-## Installation
-
-**Requirements:** Python 3.10 or newer.
+You need Python 3.10 or newer.
 
 ```bash
 git clone https://github.com/Yaselam97/Warehouse.git
 cd Warehouse
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-## Quick Start
+## Running it
 
-> **Note:** the codebase is currently a skeleton. The commands below describe
-> the intended workflow and will work once the modules are implemented.
+Nothing runs yet: every function is a stub that raises `NotImplementedError`.
+Once the code is written, this is the plan.
 
-**1. Train** Q-learning agents for every epsilon schedule and seed:
+Train Q-learning for both epsilon schedules on every seed in the config:
 
 ```bash
 python -m experiments.train --config configs/default.yaml
 ```
 
-**2. Evaluate** all methods on matched held-out seeds:
+Evaluate all four methods on the same held-out seeds:
 
 ```bash
 python -m experiments.run_eval --config configs/default.yaml
 ```
 
-**3. Run the test suite:**
+Run the tests:
 
 ```bash
 python -m pytest
 ```
 
-Outputs are written to `results/`:
+Run everything from the repo root, otherwise `import src` will fail.
 
-| Path | Content |
-|---|---|
-| `results/qtables/` | Learned Q-tables (`.npy`) |
-| `results/logs/` | Per-episode training logs |
-| `results/eval/summary.csv` | Aggregate evaluation metrics |
-| `results/figures/` | Learning curves, bar charts, action maps |
+Outputs go to `results/`, which is not tracked by git:
 
-## Configuration
+- `results/qtables/` – saved Q-tables (`.npy`)
+- `results/logs/` – training logs, one file per run
+- `results/eval/summary.csv` – evaluation numbers
+- `results/figures/` – learning curves, bar charts, action maps
 
-All experiment parameters live in [`configs/default.yaml`](configs/default.yaml).
-Copy it to create new experiment variants rather than editing it in place.
+## Where things are
 
-| Section | Parameters |
-|---|---|
-| `env` | `width`, `height`, `start`, `goal`, `shelves`, `hazards`, `hazard_terminal`, `slip_prob`, `max_steps` |
-| `rewards` | `step`, `goal`, `hazard` |
-| `agent` | `gamma` (discount), `alpha` (learning rate) |
-| `epsilon` | `linear` and `exponential` schedule parameters |
-| `training` | `n_episodes`, `seeds` |
-| `evaluation` | `n_eval_episodes`, `seed_offset` |
+```text
+configs/default.yaml     all parameters (grid, rewards, alpha, gamma, epsilon, seeds)
+src/env.py               the grid world: reset, step, slip, render
+src/qlearning.py         Q-learning agent and the two epsilon schedules
+src/baselines.py         random policy and BFS shortest-path policy
+src/evaluate.py          runs a frozen policy on fixed seeds and collects metrics
+src/plots.py             learning curves, bar charts, action maps
+experiments/train.py     training script
+experiments/run_eval.py  evaluation script
+tests/test_env.py        tests for the environment
+assets/                  images for this README
+report/                  the written report
+```
 
-## Methodology
+## How the experiment works
 
-**Environment.** States are grid cells encoded as integers; the action space is
-`{UP, RIGHT, DOWN, LEFT}`. With probability `slip_prob` the intended action is
-replaced by one of the two perpendicular actions. Moves into shelves or off
-the grid leave the agent in place.
+**Environment.** The grid is `height x width`. Cells are numbered
+`row * width + col`, so a state is just an integer and the Q-table is a 2D
+array. There are four actions: up, right, down, left. With probability
+`slip_prob` the move is replaced by one of the two sideways moves, chosen at
+random. Walking into a shelf or off the edge leaves the agent where it is.
+Each step costs `-1`, the goal gives `+10`, a hazard gives `-10`. These are
+placeholder values; we still need to agree on them.
 
-**Learning.** Tabular Q-learning with the update
+**Training.** Standard Q-learning:
 
-$$
-Q(s,a) \leftarrow Q(s,a) + \alpha \left[ r + \gamma \max_{a'} Q(s',a') - Q(s,a) \right]
-$$
+```text
+Q(s, a) += alpha * (r + gamma * max_a' Q(s', a') - Q(s, a))
+```
 
-and an ε-greedy behaviour policy whose ε follows either a linear or an
-exponential decay schedule.
+When the episode ends at the goal, the target is just `r`. When it is cut off
+by `max_steps`, we still bootstrap, because the agent didn't actually reach an
+end state.
 
-**Evaluation.** Each frozen policy is rolled out on `n_eval_episodes` held-out
-seeds, disjoint from training seeds and identical across methods. Reported
-metrics:
+Epsilon goes down in one of two ways:
 
-- **Delivery rate** — fraction of episodes reaching the goal
-- **Steps to delivery** — mean and standard deviation of episode length
-- **Hazard entries** — mean number of hazard cells entered per episode
+- linear: from `start` to `end` over `decay_episodes`, then stays at `end`
+- exponential: `max(end, start * decay_rate ** episode)`
+
+**Evaluation.** After training, the Q-table is frozen and the agent always picks
+the best action, with no more exploration. Every method plays the same list
+of seeds, so the slips are the same for everyone and the comparison is fair.
+These seeds start at `seed_offset` and never overlap the training seeds.
+
+For each method we record:
+
+- how often it reaches the goal
+- how many steps it takes
+- how many hazard cells it steps on
 
 ## Results
 
-_To be completed after experiments are run._
+Nothing yet.
 
-<!--
-| Method | Delivery rate ↑ | Steps ↓ | Hazard entries ↓ |
+| Method | Reaches goal | Steps | Hazard entries |
 |---|---|---|---|
-| Q-learning (linear ε) | – | – | – |
-| Q-learning (exponential ε) | – | – | – |
-| Random | – | – | – |
-| Shortest path (BFS) | – | – | – |
--->
+| Q-learning, linear epsilon | | | |
+| Q-learning, exponential epsilon | | | |
+| Random | | | |
+| BFS shortest path | | | |
 
-## Roadmap
+## To do
 
 - [x] Project skeleton
-- [ ] Environment and unit tests
-- [ ] Q-learning agent and epsilon schedules
-- [ ] Baselines (random, BFS)
-- [ ] Evaluation pipeline
-- [ ] Plots and report
+- [ ] Environment + tests
+- [ ] Q-learning and epsilon schedules
+- [ ] Random and BFS baselines
+- [ ] Evaluation
+- [ ] Plots
+- [ ] Report
 
-## Team Workflow
+## How we work
 
-1. Never commit directly to `main`: create a branch (`feature/<short-description>`).
-2. Keep functions typed and documented; add or update tests in `tests/`.
-3. Make sure `python -m pytest` passes before opening a pull request.
-4. At least one other team member reviews and merges the pull request.
+- Don't push to `main`. Make a branch (`feature/something`) and open a pull request.
+- Someone else reviews it before it gets merged.
+- Run `python -m pytest` before opening the PR.
+- If you change a function signature, say so in the group chat, because the other two are probably using it.
 
 ## Team
 
-| Name | Role | Contact |
+| Name | Working on | GitHub |
 |---|---|---|
-| _Member 1_ | _e.g. Environment & tests_ | _@github-handle_ |
-| _Member 2_ | _e.g. Q-learning & experiments_ | _@github-handle_ |
-| _Member 3_ | _e.g. Baselines, evaluation & plots_ | _@github-handle_ |
-
-_Course:_ Digital Automation Engineering — University of Modena and Reggio Emilia (UNIMORE), A.Y. 2026/2027
+| | Environment and tests | |
+| | Q-learning and experiments | |
+| | Baselines, evaluation and plots | |
