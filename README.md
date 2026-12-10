@@ -16,6 +16,13 @@
 [Results](#results) •
 [Team](#team)
 
+<br>
+
+<img src="assets/demo.gif" alt="Agent navigating the warehouse grid" width="560">
+
+<sub>🟦 start · 🟩 goal · 🟫 shelf · 🟥 hazard · 🟡 agent — the agent <i>slips</i> at step 5 and re-plans.<br>
+Illustrative preview of the <code>configs/default.yaml</code> layout, not output of the code yet.</sub>
+
 </div>
 
 ---
@@ -63,6 +70,7 @@ Warehouse/
 ├── experiments/
 │   ├── train.py            # CLI: train Q-learning across schedules and seeds
 │   └── run_eval.py         # CLI: evaluate all methods
+├── assets/                 # README images and animations
 ├── tests/                  # Unit tests (pytest)
 ├── results/                # Generated outputs (git-ignored)
 └── report/                 # Written project report
@@ -172,12 +180,12 @@ _To be completed after experiments are run._
 - [ ] Evaluation pipeline
 - [ ] Plots and report
 
-## Contributing
+## Team Workflow
 
-1. Create a feature branch from `main` (`feature/<short-description>`).
+1. Never commit directly to `main`: create a branch (`feature/<short-description>`).
 2. Keep functions typed and documented; add or update tests in `tests/`.
 3. Make sure `python -m pytest` passes before opening a pull request.
-4. Request a review from at least one other team member.
+4. At least one other team member reviews and merges the pull request.
 
 ## Team
 
@@ -187,8 +195,4 @@ _To be completed after experiments are run._
 | _Member 2_ | _e.g. Q-learning & experiments_ | _@github-handle_ |
 | _Member 3_ | _e.g. Baselines, evaluation & plots_ | _@github-handle_ |
 
-_Course:_ `<COURSE NAME>` — `<UNIVERSITY>`, `<ACADEMIC YEAR>`
-
-## License
-
-_To be defined._ Add a `LICENSE` file before making the repository public.
+_Course:_ `<COURSE NAME>` — University of Modena and Reggio Emilia (UNIMORE), A.Y. `<YYYY/YYYY>`
