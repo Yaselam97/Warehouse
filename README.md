@@ -1,6 +1,6 @@
 # Warehouse
 
-Project for the Digital Automation Engineering course at UNIMORE (A.Y. 2026/2027).
+Project for the Artificial Intelligence and Data Science course at UNIMORE (A.Y. 2026/2027).
 
 We train a tabular Q-learning agent to move through a warehouse grid and reach a
 delivery point. Moves are noisy: sometimes the agent "slips" and goes sideways
@@ -15,8 +15,7 @@ BFS shortest path.
 The GIF above is a mock-up of the default layout (blue = start, green = goal,
 brown = shelves, red = hazards). The agent slips at step 5 and then finds a new
 way to the goal. It was made with a throwaway script, not by our code; replace it
-with a real run once the code
-works.
+with a real run once the code works.
 
 ## Setup
 
