@@ -1,0 +1,52 @@
+# Default experiment configuration for Warehouse.
+# All values are PLACEHOLDERS: tune them as a team before running experiments.
+# Coordinates are [row, col], with [0, 0] at the top-left corner.
+
+env:
+  width: 10                 # number of columns (W)
+  height: 8                 # number of rows (H)
+  start: [0, 0]
+  goal: [7, 9]
+  shelves:                  # impassable cells (act as walls)
+    - [2, 2]
+    - [3, 2]
+    - [4, 2]
+    - [2, 6]
+    - [3, 6]
+    - [4, 6]
+  hazards:                  # passable cells that incur a penalty
+    - [6, 3]
+    - [1, 8]
+  hazard_terminal: false    # if true, entering a hazard ends the episode
+  slip_prob: 0.1            # probability that the intended action is replaced
+  max_steps: 200            # episode truncation limit
+
+rewards:
+  step: -1.0
+  goal: 10.0
+  hazard: -10.0
+
+agent:
+  gamma: 0.99               # discount factor
+  alpha: 0.1                # learning rate
+
+epsilon:
+  linear:
+    start: 1.0
+    end: 0.05
+    decay_episodes: 1500    # episodes to go from start to end
+  exponential:
+    start: 1.0
+    end: 0.05
+    decay_rate: 0.995       # eps_t = max(end, start * decay_rate ** t)
+
+training:
+  n_episodes: 2000
+  seeds: [0, 1, 2, 3, 4]    # one independent training run per seed
+
+evaluation:
+  n_eval_episodes: 100
+  seed_offset: 100000       # held-out eval seeds start here (disjoint from training)
+
+output:
+  results_dir: results
